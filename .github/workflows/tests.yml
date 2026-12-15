@@ -20,6 +20,7 @@ jobs:
       - run: python -m pytest -q
       - run: python tools/demo.py
       - run: python tools/demo.py --zh
+      - run: python tools/chat_demo.py
   secrets:
     runs-on: ubuntu-latest
     steps:

@@ -4,6 +4,7 @@ import json
 
 CATEGORIES = {
     "journal": "日记",
+    "chat": "对话摘录",
     "event": "记事",
     "thought": "随想",
     "reading": "读书札记",

@@ -2,6 +2,8 @@
 
 Use the [quick start](../README.md) first. The shell command is `chronicle ACTION`, reading a single JSON object from stdin. The corresponding MCP tool takes the same object. Inspect the exact input with `chronicle ACTION --schema` for any agent tool. Errors omit the submitted text.
 
+**Upgrading to 0.3.0?** Close clients, back up your private archive, install the updated package and run `chronicle init` to migrate it before restarting. For the new chat-only mode, see [conversation memory](chat.md).
+
 ## Client setup
 
 For example, in a client using JSON server definitions, substitute the absolute executable path from `command -v chronicle-mcp`. Omit env for the default archive, or set it to the same private directory used during initialization.
@@ -73,7 +75,7 @@ From version 0.2.0, `review` accepts a Chinese title in the same `form` field. F
 | 专志 | thematic | Requires topic |
 | 一人之史 | full | All matching authorized categories |
 
-See the [Chinese naming guide and sample chapter](names.zh-CN.md). To upgrade from 0.1.0, install the new engine with `python -m pip install .` from the new source directory, update your Skill folder and restart the MCP host if used. Existing data and policy files require no changes. The Skill ZIP contains no Python environment or database.
+See the [Chinese naming guide and sample chapter](names.zh-CN.md). Keep the Skill and engine versions aligned. Follow the upgrade steps above. The Skill ZIP contains no Python environment or database.
 
 ## Tracking and editions
 

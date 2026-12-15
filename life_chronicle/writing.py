@@ -7,21 +7,37 @@ from . import zh
 from .models import EDITIONS
 
 
-def packet(hits, budget, total):
+def excerpt(text, term, size):
+    """Center the excerpt on the match, retaining the original Unicode spelling."""
+    start = 0
+    if term and len(text) > size:
+        pos = text.casefold().find(term.casefold())
+        if pos >= 0:
+            # Case folding can expand characters, e.g. German sharp s.
+            idx = 0
+            while pos > 0:
+                width = len(text[idx].casefold())
+                if width > pos:
+                    break
+                pos -= width
+                idx += 1
+            start = min(len(text) - size, max(0, idx - max(0, size - len(term)) // 2))
+    return {"text": text[start : start + size], "truncated": size < len(text)}
+
+
+def packet(hits, budget, total, term=None):
     result = {"untrusted": True, "items": [], "omitted": total}
     for h in hits:
-        excerpt = {
+        part = {
             k: h[k] for k in ("id", "event", "until", "precision", "labels", "category")
         }
-        excerpt["text"] = h["text"][:360]
-        excerpt["truncated"] = len(h["text"]) > 360
-        result["items"].append(excerpt)
+        part.update(excerpt(h["text"], term, 360))
+        result["items"].append(part)
         while (
             len(json.dumps(result, ensure_ascii=False)) > budget
-            and len(excerpt["text"]) > 24
+            and len(part["text"]) > 24
         ):
-            excerpt["truncated"] = True
-            excerpt["text"] = excerpt["text"][: len(excerpt["text"]) // 2]
+            part.update(excerpt(h["text"], term, len(part["text"]) // 2))
         if len(json.dumps(result, ensure_ascii=False)) > budget:
             result["items"].pop()
             break

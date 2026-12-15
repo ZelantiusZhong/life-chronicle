@@ -1,32 +1,33 @@
-# 起居注 · Life Chronicle v0.2.0
+# 起居注 · Life Chronicle v0.3.0
 
-**让 AI 做你的私人史官。**
+**换一场对话，接着上次聊。**
 
-几年前写在纸卡上的一句话，和今天的一句“我改主意了”，都值得留下。「起居注」是 Life Chronicle 的中文名，AI 担任史官，逐年编成的个人传记叫《一人之史》。
+先说“请记住，留给下次：先标出长椅，再走一遍河边的小路。”下次连接到同一个库，再问“我们上次说好先做什么？”AI 可以带着原话和编号回答。没有指定续谈内容时，系统不会把最近一段聊天当作答案。
 
-本版可以直接用九种中文篇名调用 CLI 与 MCP。按日、周、月、年读《日录》《周记》《月纪》《岁记》，按时间编《年谱》，按思路编《学思录》，按项目编《纪事本末》，按主题编《专志》，最后汇成《一人之史》。
+- 记住指定片段用 `remember`。按话题、关键词、项目、人物别名回查用 `recall`。可分别看当前材料、历史变化和留给下次的内容。
+- `chronicle-mcp --chat-only` 只开放聊天工具，加 `--read-only` 可关闭本进程写入。可单独隐藏记录或撤销授权。
+- `chronicle-codex` 为一次 Codex CLI 会话接入只读记忆。允许保存时使用 `--allow-save`。无需改写永久配置。
+- 可选提示工具只提醒模型考虑检索，不读取或注入档案。平台的原生记忆与本项目独立。
 
-## 试读中文样本
+## 先试用
 
-下载并解压本版源码，在项目根目录运行。需要 macOS 或 Linux、Python 3.11+ 和支持 FTS5 trigram 的 SQLite。
+下载源码，解压并进入项目目录。在 macOS 或 Linux 上使用 Python 3.11+ 和支持 JSON、FTS5 trigram 的 SQLite。
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-python tools/demo.py --zh
+python tools/chat_demo.py
 ```
 
-演示使用独立临时库。五份虚构史料跨越 2019 至 2025 年，记录一张港口地图的来龙去脉。中文篇名只改变草稿的语言和呈现。引用保留原文。
+两个独立的 MCP 进程会使用临时库交接一条虚构记录。完整接入见源码中的 `docs/chat.zh-CN.md`。Skill 压缩包需要搭配已初始化的本地引擎或 MCP 服务。
 
-## 安装与升级
-
-Skill 压缩包需搭配已初始化的本地 CLI 或 MCP 服务。首次使用运行 `chronicle init`，再由本人设置读写权限。已有用户更新引擎、Skill 和 MCP 进程即可。旧数据、策略、英文参数和调用名 `life-chronicle` 保持兼容。
-
-引擎默认本地明文存储，不会自行读取旧聊天。只授权所需类别，接入远程模型时留意宿主的数据保留策略。
+**升级旧库**　先关闭客户端、备份档案，更新引擎与 Skill，指定原目录并运行 `chronicle init` 迁移到版本 3。默认不开放聊天权限。只有创建全新独立库时才用 `chronicle init --chat`。
 
 ## English
 
-Life Chronicle adopts the Chinese name 起居注 (*Qǐjūzhù*). This release adds nine Chinese review titles, four calendar aliases for scheduled briefs, a Chinese archive demo and bilingual Skill instructions. For example, `{"form":"年谱"}` selects the same evidence as `{"form":"timeline"}` and renders Chinese headings and labels. The 76 local tests include language parity, citations, corrections, permissions and end-to-end calls through MCP and the Skill script.
+This release adds opt-in conversation memory with speaker-preserving capture, bounded retrieval and explicit handoffs across clients. The chat-only MCP process has a separate access scope. An optional Codex launcher applies a session override. Run the offline demo above before connecting a client.
 
-Install the source with `python -m pip install .`. The Skill ZIP requires the installed CLI or a configured MCP server. No archive migration is needed. Plaintext local storage, lexical search, host-supplied scheduling and extractive drafts remain the boundaries of this release.
+Existing archives require `chronicle init` after backup and package upgrade. The new schema preserves old records and leaves chat access disabled until configured. The Skill ZIP contains instructions, references and a CLI bridge. It requires a working engine or MCP connection.
+
+Tests include separate MCP processes, concurrent retry safety, scope changes, deletion, migration, Unicode excerpts and speaker separation. All test material is fictional. Storage remains local plaintext. Tool choice and consent enforcement depend on the host. There is no automatic sync with a provider's built-in memory.

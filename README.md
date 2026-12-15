@@ -4,7 +4,7 @@
 
 **An external memory and living biography for AI agents.**
 
-[中文首页](README.zh-CN.md) · [篇名与样章](docs/names.zh-CN.md) · [Field guide](docs/guide.md) · [Privacy](docs/privacy.md) · [Design notes](docs/design.md) · [Release notes](docs/release.md)
+[中文首页](README.zh-CN.md) · [Chat setup](docs/chat.md) · [篇名与样章](docs/names.zh-CN.md) · [Field guide](docs/guide.md) · [Privacy](docs/privacy.md) · [Design notes](docs/design.md) · [Release notes](docs/release.md)
 
 *When did I stop designing the harbor map around speed? Did the atlas change my mind?*
 
@@ -13,6 +13,14 @@ In the fictional Lantern archive, a 2019 note argues for fast routes. A 2020 rea
 The archive holds original words, editorial versions, annotations, changes of mind and a graph of evidence. Ask an agent for a paragraph with citations, or open a small packet of relevant notes without loading your whole history.
 
 <br clear="right">
+
+## Pick up where you left off
+
+“Remember this for next time. Check the riverside path first.”
+
+In a new session, ask “Where did we leave off?” A connected agent can retrieve that specific handoff with its original ID. It can also recall personal preferences and earlier decisions by topic or project. There is no ambient transcript access or native-memory sync.
+
+[Connect a chat client](docs/chat.md) · [Upgrade existing archives](docs/chat.md#upgrade-and-access)
 
 ## A historian of your own
 
@@ -28,11 +36,18 @@ From a checkout of this release, on macOS or Linux with Python 3.11+ and SQLite 
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
+python tools/chat_demo.py
 python tools/demo.py
 python tools/demo.py --zh
 ```
 
-Each demo creates and discards a separate temporary archive. Its five fictional documents span 2019–2025. Installation fetches Python packages. Archive operations work offline.
+The chat demo uses two separate MCP processes. The biography demos cover five fictional documents from 2019–2025. Each uses a disposable private archive. Installation fetches Python packages. Archive operations work offline.
+
+## Choose your scope
+
+For conversation memory, see [chat setup](docs/chat.md). Use `chronicle-mcp --chat-only` to restrict the server surface. The optional `chronicle-codex` launcher offers a read-only MCP connection for one Codex CLI session. Pass `--allow-save` to offer authorized capture as well.
+
+For editing, linking and writing biographies, follow the full-archive setup below. Ordinary initialization leaves dedicated chat access off.
 
 ## Start your own archive
 

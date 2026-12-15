@@ -239,6 +239,7 @@ def test_migration(tmp_path, monkeypatch):
     i = add()
     path = home() / "archive.sqlite3"
     with sqlite3.connect(path) as db:
+        db.execute("DROP TABLE chat_turns")
         db.execute("DROP TABLE edges")
         db.execute("DROP TABLE progress")
         db.execute("ALTER TABLE memory DROP COLUMN confirmed_at")

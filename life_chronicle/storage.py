@@ -20,6 +20,11 @@ MIGRATIONS = [
         "CREATE INDEX progress_by_id ON progress(id,seq)",
         "ALTER TABLE memory ADD COLUMN confirmed_at TEXT",
     ],
+    [
+        "CREATE TABLE chat_turns(id TEXT PRIMARY KEY REFERENCES archive ON DELETE CASCADE, role TEXT NOT NULL, handoff INTEGER NOT NULL, fingerprint TEXT UNIQUE NOT NULL)",
+        "CREATE INDEX chat_handoffs ON chat_turns(handoff,id)",
+        "CREATE INDEX edges_by_target ON edges(b)",
+    ],
 ]
 
 
@@ -40,16 +45,27 @@ def private(path):
         raise PermissionError("require private owner-only paths")
 
 
-def connect(init=False):
+def connect(init=False, *, chat=False):
     root = home()
     db = root / "archive.sqlite3"
     config = root / "policy.json"
+    if chat and (not init or root.exists()):
+        raise FileExistsError("chat setup requires a fresh directory")
     if init:
-        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        root.mkdir(mode=0o700, parents=True, exist_ok=not chat)
     private(root)
     if init and not config.exists():
+        # Never replace missing permissions on an existing archive with broad defaults.
+        if db.exists():
+            raise PermissionError("restore the policy before migration")
+        policy = (
+            Policy(read=["chat"], write=["chat"], chat_read=["chat"], chat_write=True)
+            if chat
+            else Policy()
+        )
+
         with open(config, "x", opener=lambda p, f: os.open(p, f, 0o600)) as out:
-            out.write(Policy().model_dump_json(indent=2) + "\n")
+            out.write(policy.model_dump_json(indent=2) + "\n")
     private(config)
     policy = Policy.model_validate_json(config.read_bytes())
     if init and not db.exists():

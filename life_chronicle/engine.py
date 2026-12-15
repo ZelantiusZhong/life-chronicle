@@ -4,6 +4,7 @@ import uuid
 from datetime import UTC, date, datetime
 
 from . import models as m
+from .chat import recall, remember
 from .storage import connect
 from .writing import compose, packet, window
 
@@ -27,6 +28,14 @@ def categories(p, access):
     return allowed
 
 
+def chat_tools(policy):
+    scope = set(policy.chat_read) & categories(policy, "read")
+    if not scope:
+        return []
+    write = policy.chat_write and "chat" in scope & categories(policy, "write")
+    return ["recall", "remember"] if write else ["recall"]
+
+
 def execute(name, args, *, owner=False):
     schema = m.TOOLS.get(name)
     if owner and name == "confirm":
@@ -39,32 +48,46 @@ def execute(name, args, *, owner=False):
         with db:
             db.execute(
                 "BEGIN IMMEDIATE"
-                if name in (*m.WRITE, "confirm", "delete")
+                if name in (*m.WRITE, "remember", "confirm", "delete")
                 else "BEGIN"
             )
-            engine = Archive(db, policy, owner)
+            if name in m.CHAT and name not in chat_tools(policy):
+                raise PermissionError
+            engine = Archive(db, policy, owner, chat=name in m.CHAT)
             if name == "export" and not policy.export:
                 raise PermissionError
-            result = getattr(engine, name)(request)
+            if name in m.CHAT:
+                operation = {"recall": recall, "remember": remember}[name]
+                result = operation(engine, request)
+            else:
+                result = getattr(engine, name)(request)
         return result
     finally:
         db.close()
 
 
 class Archive:
-    def __init__(self, db, policy, owner=False):
+    def __init__(self, db, policy, owner=False, *, chat=False):
         self.db = db
         self.sql = db.execute
         self.policy = policy
         self.owner = owner
         self.read = categories(policy, "read")
+        self.hidden = set()
+        if chat:
+            self.read.intersection_update(policy.chat_read)
+            self.hidden = set(policy.chat_hidden_ids)
         self.write = categories(policy, "write") & self.read
 
     def row(self, id, write=False):
         row = self.sql(
             "SELECT * FROM archive JOIN memory USING(id) WHERE id=?", (id,)
         ).fetchone()
-        if not row or row["category"] not in (self.write if write else self.read):
+        if (
+            id in self.hidden
+            or not row
+            or row["category"] not in (self.write if write else self.read)
+        ):
             raise PermissionError
         return row
 
@@ -122,9 +145,13 @@ class Archive:
         data = json.loads(row["payload"])
         if digest(data["original"]) != row["digest"]:
             raise ValueError("integrity mismatch")
+        turn = self.sql(
+            "SELECT role,handoff FROM chat_turns WHERE id=?", (x.id,)
+        ).fetchone()
         return {
             "id": x.id,
             "material": data,
+            **({"chat": dict(turn)} if turn else {}),
             "sha256": row["digest"],
             "recorded": row["recorded"],
             "updated": row["updated"],
@@ -210,7 +237,8 @@ class Archive:
             """SELECT e.* FROM edges e JOIN archive x ON x.id=e.a JOIN archive y ON y.id=e.b WHERE (a=? OR b=?) AND x.category IN (SELECT value FROM json_each(?)) AND y.category IN (SELECT value FROM json_each(?))""",
             (id, id, encode(sorted(self.read)), encode(sorted(self.read))),
         ):
-            result.append(dict(row))
+            if row["a"] not in self.hidden and row["b"] not in self.hidden:
+                result.append(dict(row))
         return result
 
     def track(self, x):
@@ -298,11 +326,14 @@ class Archive:
             if value is not None:
                 query.append("AND " + expr)
                 values.append(value)
-        return [r[0] for r in self.sql(" ".join(query), values)]
+        return [
+            r[0] for r in self.sql(" ".join(query), values) if r[0] not in self.hidden
+        ]
 
-    def describe(self, id, term):
-        detail = self.source(m.ById(id=id))
-        data = detail.pop("material")
+    def describe(self, id, term, detail=None):
+        if detail is None:
+            detail = self.source(m.ById(id=id))
+        data = detail["material"]
         edges = self.edges(id)
         labels = [data["kind"], "confirmed" if detail["confirmed_at"] else "unverified"]
         accepted = [e for e in detail["revisions"] if e["accepted"]]
@@ -357,7 +388,7 @@ class Archive:
 
     def context(self, x):
         hits = self.ranked(x)
-        return packet(hits[: x.limit], x.budget, len(hits))
+        return packet(hits[: x.limit], x.budget, len(hits), x.q)
 
     def review(self, x):
         query = window(x)

@@ -8,7 +8,7 @@ import sys
 FILES = re.compile(
     r"(?:\.gitignore|LICENSE|pyproject\.toml|\.githooks/pre-commit|\.github/workflows/tests\.yml"
     r"|(?:docs/)?[A-Za-z0-9_.-]+\.md|(?:tests|tools|life_chronicle)/[a-z_]+\.py"
-    r"|skills/life-chronicle/(?:SKILL\.md|scripts/run\.py|references/(?:capture|writing|qijuzhu)\.md"
+    r"|skills/life-chronicle/(?:SKILL\.md|scripts/run\.py|references/(?:capture|writing|qijuzhu|chat)\.md"
     r"|agents/openai\.yaml|examples/lantern(?:\.zh)?\.json|schemas/record\.json))"
 )
 PRIVATE = re.compile(

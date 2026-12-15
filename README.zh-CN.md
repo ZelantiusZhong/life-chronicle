@@ -4,7 +4,7 @@
 
 **让 AI 做你的私人史官。**
 
-[English](README.md) · [九种篇名与样章](docs/names.zh-CN.md) · [安装与接口](docs/guide.md) · [隐私说明](docs/privacy.md)
+[English](README.md) · [接到 AI 聊天](docs/chat.zh-CN.md) · [九种篇名与样章](docs/names.zh-CN.md) · [安装与接口](docs/guide.md) · [隐私说明](docs/privacy.md)
 
 你还记得，自己是从哪一天开始改变主意的吗？
 
@@ -13,6 +13,16 @@
 **起居注**是一款开源 Agent Skill，配有本地记忆引擎和可选的 MCP 服务。你指定要留下的那句话，AI 替你保存原文。日后再问，它可以把两次说法放在一起，附上日期和出处。至于是哪本书让你改变了想法，证据不足就留白。
 
 <br clear="right">
+
+## 新开一场聊天，接着上次说
+
+> 第一次　“请记住这句，留给下次：先标出长椅，再走一遍河边的小路。”
+>
+> 下一次　“上次说好先做什么？把当时的原话也给我。”
+
+连接同一档案后，AI 可以找回上次留下的原话和编号。需要查过去的决定时，可以按项目或主题取一小段证据。只有明确留给下次的片段才会成为续谈内容。没有留下就不猜。
+
+[一分钟离线演示、Codex 会话启动与其他客户端接入](docs/chat.zh-CN.md) · [已有档案升级](docs/chat.zh-CN.md#升级旧库与撤回授权)
 
 ## 给自己留一部史记
 
@@ -41,12 +51,18 @@
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
+python tools/chat_demo.py
 python tools/demo.py --zh
 ```
 
-演示会在临时库里打开五份 2019 至 2025 年的虚构史料，生成《纪事本末》。演示结束即清理临时库。安装需要下载依赖，档案引擎可离线运行。
+第一项演示在两个独立 MCP 进程间接续一句话。第二项在临时库里打开五份 2019 至 2025 年的虚构史料，生成《纪事本末》。演示结束即清理临时库。安装需要下载依赖，档案引擎可离线运行。
 
-## 让 AI 开始记事
+## 选择接入方式
+
+**日常聊天**　按[聊天指南](docs/chat.zh-CN.md)选择独立库或已有档案。使用 `chronicle-mcp --chat-only` 限制聊天接口。Codex CLI 可以用 `chronicle-codex` 只为本次会话提供只读查询，需要保存时加 `--allow-save`。模型自行选择是否调用工具。平台自带记忆独立管理。
+
+**完整档案**　以下设置适合还需要修订、关联、编传等功能的用户。普通初始化不启用专用聊天权限。
+
 
 1. **建库**　运行 `chronicle init`。默认目录为 `~/.local/share/life-chronicle`。如需自选位置，先将 `CHRONICLE_HOME` 设为 Git 仓库外、仅自己可访问的目录。
 2. **授权**　新库默认只读。由本人编辑库内的 `policy.json`。例如，只让 AI 读写随想，可将 `read` 和 `write` 都设为 `["thought"]`。身心记录另需独立授权。

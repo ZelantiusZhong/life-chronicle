@@ -1,4 +1,4 @@
 interface:
   display_name: "起居注 · Life Chronicle"
-  short_description: "把授权的日常片段编成年谱、学思录和一人之史，每段可查原文"
-  default_prompt: "请用 $life-chronicle 为我编一篇学思录，列出新旧观点和出处，分清我的原话与 AI 的推断。"
+  short_description: "记住指定的话，跨对话接续项目，核对旧说并编写有出处的个人史"
+  default_prompt: "请用 $life-chronicle 查一下我上次特意留给这次的内容，告诉我接下来要讨论什么。"
