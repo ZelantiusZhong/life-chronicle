@@ -21,7 +21,7 @@ def main():
     options = parser.parse_args()
     name = options.action
     if options.schema and name in TOOLS:
-        print(json.dumps(TOOLS[name].model_json_schema(), indent=2))
+        print(json.dumps(TOOLS[name].model_json_schema(), indent=2, ensure_ascii=False))
         return
     try:
         if name == "init":

@@ -1,14 +1,24 @@
-# Life Chronicle
+# Life Chronicle · 起居注
+
+<a href="docs/qijuzhu-cover.png"><img align="right" width="210" src="docs/qijuzhu-cover.png" alt="起居注 · Life Chronicle. Pages of a book become a river through the mountains."></a>
 
 **An external memory and living biography for AI agents.**
 
-[简体中文](README.zh-CN.md) · [Field guide](docs/guide.md) · [Privacy](docs/privacy.md) · [Design notes](docs/design.md) · [Release notes](docs/release.md)
+[中文首页](README.zh-CN.md) · [篇名与样章](docs/names.zh-CN.md) · [Field guide](docs/guide.md) · [Privacy](docs/privacy.md) · [Design notes](docs/design.md) · [Release notes](docs/release.md)
 
 *When did I stop designing the harbor map around speed? Did the atlas change my mind?*
 
 In the fictional Lantern archive, a 2019 note argues for fast routes. A 2020 reading note mentions benches. A 2023 decision drops speed as the only criterion. The decision is documented. The atlas's influence is still a proposal. Life Chronicle keeps that distinction visible, even years later.
 
 The archive holds original words, editorial versions, annotations, changes of mind and a graph of evidence. Ask an agent for a paragraph with citations, or open a small packet of relevant notes without loading your whole history.
+
+<br clear="right">
+
+## A historian of your own
+
+The Chinese name **起居注** (*Qǐjūzhù*) evokes a record of day-to-day words and deeds. The agent acts as your **史官**, a personal historian. You decide what enters the record. Each note stays available as evidence, even if a later note changes the story.
+
+Ask for **年谱** to put the years in order, **学思录** to follow a change of mind, or **纪事本末** to reconstruct a project. **一人之史** brings the authorized collection together as one life. All [nine Chinese titles](skills/life-chronicle/references/qijuzhu.md) work in the CLI and MCP. Original quotations keep their language.
 
 ## Open the sample collection
 
@@ -19,9 +29,10 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 python tools/demo.py
+python tools/demo.py --zh
 ```
 
-The demo creates and discards a separate temporary archive. Its five fictional documents span 2019–2025. Installation fetches Python packages. Archive operations work offline.
+Each demo creates and discards a separate temporary archive. Its five fictional documents span 2019–2025. Installation fetches Python packages. Archive operations work offline.
 
 ## Start your own archive
 
@@ -86,3 +97,5 @@ git config core.hooksPath .githooks
 ```
 
 The hook also requires Gitleaks 8.30.1 on PATH. Tests use temporary synthetic archives, real stdio subprocesses and an official MCP SDK client. See [evaluation notes](docs/release.md) and [CHANGELOG](CHANGELOG.md). Submit only invented fixtures, including in issues. [MIT](LICENSE).
+
+Cover illustration generated with OpenAI image generation.

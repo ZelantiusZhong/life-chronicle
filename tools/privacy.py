@@ -1,5 +1,6 @@
 """Fail closed on unexpected release paths or common private material in the Git index."""
 
+import hashlib
 import re
 import subprocess
 import sys
@@ -7,8 +8,8 @@ import sys
 FILES = re.compile(
     r"(?:\.gitignore|LICENSE|pyproject\.toml|\.githooks/pre-commit|\.github/workflows/tests\.yml"
     r"|(?:docs/)?[A-Za-z0-9_.-]+\.md|(?:tests|tools|life_chronicle)/[a-z_]+\.py"
-    r"|skills/life-chronicle/(?:SKILL\.md|scripts/run\.py|references/(?:capture|writing)\.md"
-    r"|examples/lantern\.json|schemas/record\.json))"
+    r"|skills/life-chronicle/(?:SKILL\.md|scripts/run\.py|references/(?:capture|writing|qijuzhu)\.md"
+    r"|agents/openai\.yaml|examples/lantern(?:\.zh)?\.json|schemas/record\.json))"
 )
 PRIVATE = re.compile(
     rb"(?i)(?:/[U]sers/[^/\s]+/|/[h]ome/[^/\s]+/|[a-z0-9_.+-]+@[a-z0-9.-]+\.[a-z]{2,}"
@@ -18,6 +19,12 @@ PRIVATE = re.compile(
 
 
 def safe(path, blob):
+    # Only the reviewed public cover may bypass the binary-file rejection.
+    if path == "docs/qijuzhu-cover.png":
+        return (
+            hashlib.sha256(blob).hexdigest()
+            == "50360586511309c4c3a2f09b25a6aae49014648c47da3aab88293f13940aa35f"
+        )
     return bool(FILES.fullmatch(path) and not PRIVATE.search(blob))
 
 

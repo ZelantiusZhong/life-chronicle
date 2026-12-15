@@ -182,27 +182,49 @@ class Context(Search):
     budget: int = Field(default=1800, ge=300, le=12000)
 
 
+# Public titles are also input values. Keep internal selection logic language-neutral.
+EDITIONS = {
+    "日录": "daily",
+    "周记": "weekly",
+    "月纪": "monthly",
+    "岁记": "annual",
+    "年谱": "timeline",
+    "学思录": "intellectual",
+    "纪事本末": "project",
+    "专志": "thematic",
+    "一人之史": "full",
+}
+
+Period = Literal["daily", "weekly", "monthly", "annual", "日录", "周记", "月纪", "岁记"]
+
+
 class Review(Search):
-    """Build a cited chronological draft from matching records. Set end for a calendar period."""
+    """Build a cited draft. A Chinese form (e.g. 年谱) selects Chinese headings and labels. Quotes stay verbatim."""
 
     form: Literal[
-        "daily",
-        "weekly",
-        "monthly",
-        "annual",
+        Period,
         "timeline",
         "intellectual",
         "project",
         "thematic",
         "full",
+        "年谱",
+        "学思录",
+        "纪事本末",
+        "专志",
+        "一人之史",
     ] = "timeline"
     style: Literal["documentary", "quotations", "catalogue"] = "documentary"
+
+    @property
+    def selection(self) -> str:
+        return EDITIONS.get(self.form, self.form)
 
 
 class Brief(Review):
     """Host-triggered period draft and view changes. Returns no data when reminders are off or paused."""
 
-    form: Literal["daily", "weekly", "monthly", "annual"] = "weekly"
+    form: Period = "weekly"
 
 
 class Export(Search):

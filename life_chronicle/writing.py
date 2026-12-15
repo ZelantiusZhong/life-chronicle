@@ -3,6 +3,9 @@
 import json
 from datetime import date, timedelta
 
+from . import zh
+from .models import EDITIONS
+
 
 def packet(hits, budget, total):
     result = {"untrusted": True, "items": [], "omitted": total}
@@ -27,11 +30,11 @@ def packet(hits, budget, total):
 
 
 def window(x):
-    if x.form == "thematic" and not x.topic:
+    if x.selection == "thematic" and not x.topic:
         raise ValueError("topic required")
-    if x.form == "project" and not x.project:
+    if x.selection == "project" and not x.project:
         raise ValueError("project required")
-    if x.form not in ("daily", "weekly", "monthly", "annual"):
+    if x.selection not in ("daily", "weekly", "monthly", "annual"):
         return x
     end = date.fromisoformat(x.end) if x.end else date.today()
     start = {
@@ -39,7 +42,7 @@ def window(x):
         "weekly": end - timedelta(days=end.weekday()),
         "monthly": end.replace(day=1),
         "annual": end.replace(month=1, day=1),
-    }[x.form]
+    }[x.selection]
     if x.start:
         start = max(start, date.fromisoformat(x.start))
     if start > end:
@@ -47,15 +50,37 @@ def window(x):
     return x.model_copy(update={"start": start.isoformat(), "end": end.isoformat()})
 
 
+def english_entry(h, style, day, previous):
+    interval = day + (" to " + h["until"] if h["until"] else "")
+    label = ", ".join(h["labels"] + [h["precision"]])
+    cite = f"[source {h['id']}]"
+    value = json.dumps(h["text"], ensure_ascii=False)
+    if style == "catalogue":
+        return f"- {interval} | {h['category']} | {label} | {value} {cite}"
+    if style == "quotations":
+        return f"> {value} — {interval} ({label}) {cite}"
+    lead = (
+        "The next entry" if previous and previous != day and h["event"] else "An entry"
+    )
+    return f"{lead} dated {interval} ({label}) records {value} {cite}"
+
+
 def compose(hits, x):
     hits.sort(key=lambda h: (h["event"] or "9999-99", h["recorded"]))
     page = hits[x.offset : x.offset + x.limit]
-    lines = [
-        f"# {x.form.title()} · {x.start or '…'} – {x.end or '…'}",
-        "Evidence draft. Unrecorded periods remain unknown. Sequence alone implies no cause.",
-    ]
+    chinese = x.form in EDITIONS
+    lines = (
+        zh.heading(x)
+        if chinese
+        else [
+            f"# {x.selection.title()} · {x.start or '…'} – {x.end or '…'}",
+            "Evidence draft. Unrecorded periods remain unknown. Sequence alone implies no cause.",
+        ]
+    )
     if not page:
-        lines.append("No evidence in this selection.")
+        lines.append(
+            "所选范围内暂无可用史料。" if chinese else "No evidence in this selection."
+        )
     changes = []
     previous = None
     year = None
@@ -65,25 +90,18 @@ def compose(hits, x):
         if key != year:
             if year and h["event"] and int(key) > int(year) + 1:
                 lines.append(
-                    f"[Gap after {year} and before {key}. No evidence in this selection.]"
+                    f"〔缺载〕{year} 年与 {key} 年之间，所选史料未见记载。"
+                    if chinese
+                    else f"[Gap after {year} and before {key}. No evidence in this selection.]"
                 )
-            lines.append("## " + key)
+            title = (key + " 年" if h["event"] else "年月未详") if chinese else key
+            lines.append("## " + title)
             year = key
-        interval = day + (" to " + h["until"] if h["until"] else "")
-        label = ", ".join(h["labels"] + [h["precision"]])
-        cite = f"[source {h['id']}]"
-        value = json.dumps(h["text"], ensure_ascii=False)
-        if x.style == "catalogue":
-            line = f"- {interval} | {h['category']} | {label} | {value} {cite}"
-        elif x.style == "quotations":
-            line = f"> {value} — {interval} ({label}) {cite}"
-        else:
-            lead = (
-                "The next entry"
-                if previous and previous != day and h["event"]
-                else "An entry"
-            )
-            line = f"{lead} dated {interval} ({label}) records {value} {cite}"
+        line = (
+            zh.entry(h, x.style)
+            if chinese
+            else english_entry(h, x.style, day, previous)
+        )
         lines.append(line)
         previous = day
         for e in h["edges"]:
@@ -96,12 +114,18 @@ def compose(hits, x):
                         }
                     )
                 state = "confirmed" if e["confirmed"] else "proposed"
-                lines.append(f"Thread ({state}) {e['relation']} → [source {e['b']}]")
+                lines.append(
+                    zh.thread(e)
+                    if chinese
+                    else f"Thread ({state}) {e['relation']} → [source {e['b']}]"
+                )
         if h["progress"]:
             p = h["progress"][0]
             if not x.end or p["at"][:10] <= x.end:
                 lines.append(
-                    f"Progress logged {p['at'][:10]} (unverified) {p['status']} · "
+                    zh.progress(p)
+                    if chinese
+                    else f"Progress logged {p['at'][:10]} (unverified) {p['status']} · "
                     + json.dumps(p["note"], ensure_ascii=False)
                 )
     return {

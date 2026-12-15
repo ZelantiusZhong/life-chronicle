@@ -1,0 +1,9 @@
+{
+  "items": [
+    {"mode":"import","category":"thought","original":"我觉得，港口地图上只画最快的路就够了。","event":"2019-05-18","kind":"opinion","source":"纸本手记","author":"阿砚","tags":["路线设计"],"project":"灯影"},
+    {"mode":"import","category":"reading","original":"这本地图集用蓝色的小逗号标长椅。","event":"2020-02-07","source":"读图札记","author":"阿砚","tags":["路线设计","图例"],"project":"灯影"},
+    {"mode":"import","category":"idea","original":"会不会有人宁可多走几步，图个清静？","event":"2022-04-10","kind":"hypothesis","precision":"approximate","source":"踏查卡片","author":"阿砚","tags":["路线设计"],"project":"灯影"},
+    {"mode":"import","category":"decision","original":"我改主意了。不能只标最快的路，还要标出长椅和安静的小路。","event":"2023-09-12","kind":"opinion","source":"制图日志","author":"阿砚","tags":["路线设计"],"project":"灯影"},
+    {"mode":"import","category":"milestone","original":"我们用两枚黄铜夹，把那条安静的小路的路线图夹在了渡轮时刻表旁。","event":"2025-03-03","source":"踏查卡片","author":"阿砚","people":["小雀","雀"],"tags":["路线设计"],"project":"灯影"}
+  ]
+}

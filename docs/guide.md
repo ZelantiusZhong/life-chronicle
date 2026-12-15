@@ -60,6 +60,21 @@ Use update with id and text for a proposed correction. Inspect it before accepti
 
 Use link with left, right, relation and a short evidence note. Direction reads left to right, e.g. later supersedes earlier. The owner can repeat exactly that payload with `chronicle confirm-link`. Proposals never invalidate evidence. Both endpoints must be writable. A confirmed contradicts flags both, a confirmed supersedes marks its target as historical. Precedes and follows require strictly separated dates. No temporal edge creates a causal link. Inspect endpoint dates and link creation and confirmation times separately.
 
+## Titles in Chinese
+
+From version 0.2.0, `review` accepts a Chinese title in the same `form` field. For instance, `{"form":"学思录","topic":"access"}` selects the same records as `{"form":"intellectual","topic":"access"}`. The Chinese form localizes the draft, keeping original quotations, identifiers, keys and status codes intact. No translation service is called. Existing English inputs stay valid.
+
+| Chinese | English | Scope |
+| --- | --- | --- |
+| 日录 · 周记 · 月纪 · 岁记 | daily, weekly, monthly, annual | Calendar through end. Also valid for brief. |
+| 年谱 | timeline | Event chronology |
+| 学思录 | intellectual | Reading, learning, thoughts, ideas and decisions |
+| 纪事本末 | project | Requires project |
+| 专志 | thematic | Requires topic |
+| 一人之史 | full | All matching authorized categories |
+
+See the [Chinese naming guide and sample chapter](names.zh-CN.md). To upgrade from 0.1.0, install the new engine with `python -m pip install .` from the new source directory, update your Skill folder and restart the MCP host if used. Existing data and policy files require no changes. The Skill ZIP contains no Python environment or database.
+
 ## Tracking and editions
 
 Use track with id, note, status and optional due and every_days. Each call adds history. The latest status governs due. A planned or active one-time item stays due until updated. A repeating item appears on its exact cadence from due. Pause an item with paused and end it with done or cancelled.

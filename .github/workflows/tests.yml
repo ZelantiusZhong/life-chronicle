@@ -19,6 +19,7 @@ jobs:
       - run: python tools/privacy.py
       - run: python -m pytest -q
       - run: python tools/demo.py
+      - run: python tools/demo.py --zh
   secrets:
     runs-on: ubuntu-latest
     steps:

@@ -362,7 +362,7 @@ class Archive:
     def review(self, x):
         query = window(x)
         hits = self.matches(query)
-        if x.form == "intellectual":
+        if query.selection == "intellectual":
             hits = [
                 h
                 for h in hits

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "life-chronicle"
-version = "0.1.0"
+version = "0.2.0"
 description = "An external memory and living biography for AI agents."
 requires-python = ">=3.11"
 license = {file = "LICENSE"}

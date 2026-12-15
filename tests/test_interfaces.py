@@ -160,3 +160,13 @@ def test_budget(budget):
     packet = execute("context", {"topic": "access", "budget": budget})
     assert len(json.dumps(packet, ensure_ascii=False)) <= budget
     assert packet["items"] and packet["omitted"] == 5 - len(packet["items"])
+
+
+def test_chinese_form_over_mcp_and_skill():
+    ids = seed(zh=True)
+    args = {"form": "学思录", "topic": "路线设计"}
+    reply = wire(modern("tools/call", name="review", arguments=args))[0]["result"]
+    assert not reply["isError"]
+    result = json.loads(reply["content"][0]["text"])
+    assert result == json.loads(cli("review", args).stdout)
+    assert result["sources"] == ids[:-1] and "学思录" in result["draft"]
