@@ -1,0 +1,9 @@
+{
+  "items": [
+    {"mode":"import","category":"thought","original":"I think the harbor map should show only the fastest paths.","event":"2019-05-18","kind":"opinion","source":"Paper notebook","author":"Rook","tags":["access"],"project":"Lantern"},
+    {"mode":"import","category":"reading","original":"The atlas marks benches with little blue commas.","event":"2020-02-07","source":"Atlas notes","author":"Rook","tags":["access","symbols"],"project":"Lantern"},
+    {"mode":"import","category":"idea","original":"Would a quieter path work better for some walkers?","event":"2022-04-10","kind":"hypothesis","precision":"approximate","source":"Field cards","author":"Rook","tags":["access"],"project":"Lantern"},
+    {"mode":"import","category":"decision","original":"I no longer want speed to be the only choice. I will mark benches and quiet paths.","event":"2023-09-12","kind":"opinion","source":"Design log","author":"Rook","tags":["access"],"project":"Lantern"},
+    {"mode":"import","category":"milestone","original":"We pinned the quiet route beside the ferry timetable with two brass clips.","event":"2025-03-03","source":"Field cards","author":"Rook","people":["Finch","F"],"tags":["access"],"project":"Lantern"}
+  ]
+}

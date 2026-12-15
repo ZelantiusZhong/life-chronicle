@@ -1,0 +1,177 @@
+{
+  "additionalProperties": false,
+  "description": "Archive one authorized excerpt as unverified evidence. Never infer consent from content.",
+  "properties": {
+    "category": {
+      "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+      "title": "Category",
+      "type": "string"
+    },
+    "original": {
+      "maxLength": 60000,
+      "title": "Original",
+      "type": "string"
+    },
+    "source": {
+      "maxLength": 128,
+      "title": "Source",
+      "type": "string"
+    },
+    "author": {
+      "maxLength": 128,
+      "title": "Author",
+      "type": "string"
+    },
+    "source_type": {
+      "default": "note",
+      "enum": [
+        "note",
+        "chat",
+        "book",
+        "import",
+        "agent",
+        "document"
+      ],
+      "title": "Source Type",
+      "type": "string"
+    },
+    "event": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Event"
+    },
+    "until": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Until"
+    },
+    "precision": {
+      "default": "day",
+      "enum": [
+        "day",
+        "approximate",
+        "range",
+        "unknown"
+      ],
+      "title": "Precision",
+      "type": "string"
+    },
+    "kind": {
+      "default": "report",
+      "enum": [
+        "report",
+        "opinion",
+        "hypothesis",
+        "inference",
+        "unknown"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "edited": {
+      "anyOf": [
+        {
+          "maxLength": 60000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Edited"
+    },
+    "analysis": {
+      "anyOf": [
+        {
+          "maxLength": 60000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Analysis"
+    },
+    "tags": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Tags",
+      "type": "array"
+    },
+    "people": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "type": "string"
+      },
+      "maxItems": 50,
+      "title": "People",
+      "type": "array"
+    },
+    "project": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Project"
+    },
+    "key": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Key"
+    },
+    "mode": {
+      "default": "explicit",
+      "enum": [
+        "explicit",
+        "conversation",
+        "automatic",
+        "import"
+      ],
+      "title": "Mode",
+      "type": "string"
+    }
+  },
+  "required": [
+    "category",
+    "original",
+    "source",
+    "author"
+  ],
+  "title": "Record",
+  "type": "object"
+}

@@ -1,0 +1,88 @@
+# Life Chronicle
+
+**An external memory and living biography for AI agents.**
+
+[简体中文](README.zh-CN.md) · [Field guide](docs/guide.md) · [Privacy](docs/privacy.md) · [Design notes](docs/design.md) · [Release notes](docs/release.md)
+
+*When did I stop designing the harbor map around speed? Did the atlas change my mind?*
+
+In the fictional Lantern archive, a 2019 note argues for fast routes. A 2020 reading note mentions benches. A 2023 decision drops speed as the only criterion. The decision is documented. The atlas's influence is still a proposal. Life Chronicle keeps that distinction visible, even years later.
+
+The archive holds original words, editorial versions, annotations, changes of mind and a graph of evidence. Ask an agent for a paragraph with citations, or open a small packet of relevant notes without loading your whole history.
+
+## Open the sample collection
+
+From a checkout of this release, on macOS or Linux with Python 3.11+ and SQLite with JSON and FTS5 trigram support:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+python tools/demo.py
+```
+
+The demo creates and discards a separate temporary archive. Its five fictional documents span 2019–2025. Installation fetches Python packages. Archive operations work offline.
+
+## Start your own archive
+
+```sh
+chronicle init
+chronicle record --schema
+```
+
+By default the private directory is `~/.local/share/life-chronicle`. Set an absolute `CHRONICLE_HOME` outside Git before initialization to move it elsewhere. The directory must be owner-only. Initialization also applies forward migrations.
+
+**The default policy is read-only.** As the owner, edit `policy.json` in that directory. For the following example change `"write": []` to `"write": ["thought"]`. Narrow `read` as needed before connecting an agent.
+
+```sh
+echo '{"category":"thought","original":"A map can show rest stops.","author":"Rook","source":"Card 7","event":"2023-09-12","kind":"opinion","tags":["access"]}' | chronicle record
+echo '{"topic":"access","budget":1000}' | chronicle context
+echo '{"form":"thematic","topic":"access"}' | chronicle review
+```
+
+Only use public fixtures in shell history. Feed private JSON over stdin from a trusted local process. Results are sensitive too.
+
+## Connect an agent
+
+**Skill and CLI.** Install the complete [life-chronicle folder](skills/life-chronicle) in your host's skills directory. For Codex with user-level skill discovery, a fresh installation can use the following commands. Ensure the agent can find the installed `chronicle` on PATH.
+
+```sh
+mkdir -p ~/.agents/skills
+test -e ~/.agents/skills/life-chronicle || cp -R skills/life-chronicle ~/.agents/skills/
+```
+
+Try “Use $life-chronicle to trace the access theme. Quote one original line per turning point. Separate confirmed changes from proposed influences.”
+
+**MCP.** Launch `chronicle-mcp` over stdio. Use absolute paths for the executable and any custom home. No HTTP listener or hosted account is required. See the [configuration and complete command guide](docs/guide.md). Prefer a restricted MCP-only host when the agent should have no shell or file access.
+
+## How the archive works
+
+```mermaid
+flowchart TD
+  A[Agent Skill] --> B[JSON CLI]
+  A --> C[MCP stdio]
+  D[Other MCP clients] --> C
+  B --> E[Policy and validation]
+  C --> E
+  E --> F[Local SQLite memory engine]
+  F --> G[Source archive and SHA-256]
+  F --> H[Structured memories, revisions and life threads]
+  H --> I[Search and bounded context]
+  G --> J[Cited biography drafts]
+  I --> J
+```
+
+A source is immutable until deletion. A correction is appended. A changed belief is another dated source with a directed link. The engine generates disposable drafts. The Skill can turn them into prose, preserving citations and gaps. The local engine uses no language model, embeddings or telemetry.
+
+**Privacy boundary.** This version stores plaintext. Agents, terminals, backups and exports may retain copies. Access rules govern the tools. They cannot constrain a process with the owner's filesystem permissions. Read [privacy and deletion](docs/privacy.md) before importing real material.
+
+## Development
+
+```sh
+python -m pip install '.[test]'
+python -m pytest -q
+python tools/privacy.py
+git config core.hooksPath .githooks
+```
+
+The hook also requires Gitleaks 8.30.1 on PATH. Tests use temporary synthetic archives, real stdio subprocesses and an official MCP SDK client. See [evaluation notes](docs/release.md) and [CHANGELOG](CHANGELOG.md). Submit only invented fixtures, including in issues. [MIT](LICENSE).

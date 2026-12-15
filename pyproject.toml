@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "life-chronicle"
+version = "0.1.0"
+description = "An external memory and living biography for AI agents."
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = ["pydantic>=2.10,<3"]
+
+[project.optional-dependencies]
+test = ["mcp>=1.16,<2", "pytest>=8", "jsonschema>=4", "pyyaml>=6"]
+
+[project.scripts]
+chronicle = "life_chronicle.cli:main"
+chronicle-mcp = "life_chronicle.server:main"
+
+[tool.setuptools]
+packages = ["life_chronicle"]
